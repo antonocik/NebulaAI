@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-accent="violet">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Nebula AI — Studio Kreatif</title>
+<meta name="description" content="Nebula AI: ruang kerja AI dengan streaming jawaban, pembuatan gambar, klip video, riwayat percakapan, dan pustaka prompt." />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#07070f" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#f6f5fb" media="(prefers-color-scheme: light)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23c4b5fd'/%3E%3Cstop offset='.45' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%230f172a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='10' fill='%230b0b16'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='url(%23g)'/%3E%3Cellipse cx='16' cy='17.6' rx='13' ry='3.2' fill='none' stroke='%2322d3ee' stroke-width='1.6' transform='rotate(-22 16 17.6)'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/app.css" />
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="aurora a3"></div>
+  <canvas id="starfield"></canvas>
+  <div class="grain"></div>
+</div>
+
+<div class="app" id="app">
+
+  <!-- ================= Rail ================= -->
+  <nav class="rail" aria-label="Navigasi utama">
+    <div class="rail-logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26">
+        <defs>
+          <radialGradient id="orb" cx="35%" cy="30%" r="75%">
+            <stop offset="0" stop-color="#e9d5ff" />
+            <stop offset=".45" stop-color="#8b5cf6" />
+            <stop offset="1" stop-color="#0f172a" />
+          </radialGradient>
+        </defs>
+        <circle cx="16" cy="16" r="8.5" fill="url(#orb)" />
+        <ellipse cx="16" cy="17.6" rx="13" ry="3.2" fill="none" stroke="var(--accent-2)" stroke-width="1.6" transform="rotate(-22 16 17.6)" />
+      </svg>
+    </div>
+
+    <div class="rail-group">
+      <button class="rail-btn" data-act="new-chat" title="Percakapan baru — Ctrl+Shift+O" aria-label="Percakapan baru">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="rail-btn" data-act="palette" title="Palet perintah — Ctrl+K" aria-label="Palet perintah">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+      <button class="rail-btn" data-act="toggle-sidebar" title="Riwayat percakapan — Ctrl+B" aria-label="Riwayat percakapan" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+      </button>
+      <button class="rail-btn" data-act="toggle-studio" title="Studio — Ctrl+J" aria-label="Studio" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.8" cy="8.8" r="1.7"/><path d="M20.5 15.5l-4.7-4.7-8.3 8.3"/></svg>
+      </button>
+    </div>
+
+    <div class="rail-spacer"></div>
+
+    <div class="rail-group">
+      <button class="rail-btn" data-act="theme" title="Ganti tema" aria-label="Ganti tema">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.6 12h2M19.4 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 13.4A8.6 8.6 0 1 1 10.6 3.2a6.9 6.9 0 0 0 10.2 10.2z"/></svg>
+      </button>
+      <button class="rail-btn" data-act="settings" title="Pengaturan" aria-label="Pengaturan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.4-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar" id="sidebar" aria-label="Riwayat percakapan">
+    <div class="side-head">
+      <div class="brand">
+        <span class="brand-name">Nebula<span>AI</span></span>
+        <span class="brand-tag">Studio Kreatif</span>
+      </div>
+      <button class="icon-btn" data-act="toggle-sidebar" title="Sembunyikan panel" aria-label="Sembunyikan panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg>
+      </button>
+    </div>
+
+    <button class="new-chat" data-act="new-chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Percakapan baru</span>
+      <kbd>⌘⇧O</kbd>
+    </button>
+
+    <div class="side-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="convSearch" type="search" placeholder="Cari percakapan…" aria-label="Cari percakapan" autocomplete="off" />
+    </div>
+
+    <div class="side-scroll" id="sideScroll">
+      <section class="side-group" data-group="pinned" hidden>
+        <h2 class="side-label">Disematkan</h2>
+        <ul class="conv-list" id="pinnedList"></ul>
+      </section>
+      <section class="side-group">
+        <h2 class="side-label">Terbaru</h2>
+        <ul class="conv-list" id="convList"></ul>
+      </section>
+      <p class="side-empty" id="convEmpty" hidden>Belum ada percakapan.<br />Mulai dari kotak di bawah.</p>
+    </div>
+
+    <div class="side-foot">
+      <div class="foot-meter">
+        <div class="foot-meter-top">
+          <span>Penyimpanan lokal</span>
+          <span id="storageLabel">0 KB</span>
+        </div>
+        <div class="meter"><span id="storageBar"></span></div>
+      </div>
+      <div class="foot-row">
+        <span class="foot-brand">Nebula AI · v1.0</span>
+        <button class="link-btn" data-act="shortcuts" title="Pintasan keyboard">Pintasan</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= Stage ================= -->
+  <main class="stage">
+    <header class="stage-head">
+      <button class="icon-btn only-mobile" data-act="toggle-sidebar" title="Buka riwayat" aria-label="Buka riwayat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <div class="head-title">
+        <h1 id="chatTitle">Percakapan baru</h1>
+        <p id="chatSub">Nebula AI siap membantu</p>
+      </div>
+
+      <div class="head-actions">
+        <span class="status-chip" id="statusChip" data-state="idle">
+          <span class="status-dot"></span>
+          <span id="statusText">Siap</span>
+        </span>
+        <button class="icon-btn" data-act="export" title="Ekspor percakapan" aria-label="Ekspor percakapan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M8 10l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        </button>
+        <button class="ghost-btn only-wide" data-act="toggle-studio" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.8" cy="8.8" r="1.7"/><path d="M20.5 15.5l-4.7-4.7-8.3 8.3"/></svg>
+          Studio
+        </button>
+        <button class="ghost-btn only-wide" data-act="palette">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <kbd>⌘K</kbd>
+        </button>
+      </div>
+    </header>
+
+    <div class="chat-scroll" id="chatScroll">
+      <!-- Welcome -->
+      <section class="welcome" id="welcome">
+        <div class="welcome-glow" aria-hidden="true"></div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Ruang kerja AI generasi baru</p>
+        <h2 class="welcome-title">Pikiran liar, <span class="grad">alat yang cepat.</span></h2>
+        <p class="welcome-sub">Ngobrol dengan streaming real-time, buat gambar, dan rangkai klip video — semuanya dalam satu kanvas.</p>
+
+        <div class="welcome-modes">
+          <button class="mode-card" data-mode="chat">
+            <span class="mode-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg>
+            </span>
+            <span class="mode-tx"><b>Ngobrol</b><small>Jawaban streaming, markdown rapi</small></span>
+            <span class="mode-key">1</span>
+          </button>
+          <button class="mode-card" data-mode="image">
+            <span class="mode-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.8" cy="8.8" r="1.7"/><path d="M20.5 15.5l-4.7-4.7-8.3 8.3"/></svg>
+            </span>
+            <span class="mode-tx"><b>Gambar</b><small>Teks jadi visual, siap unduh</small></span>
+            <span class="mode-key">2</span>
+          </button>
+          <button class="mode-card" data-mode="video">
+            <span class="mode-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="13" height="14" rx="3"/><path d="M15.5 10.6l5.5-3.1v9l-5.5-3.1z"/></svg>
+            </span>
+            <span class="mode-tx"><b>Klip video</b><small>Keyframe + gerak sinematik</small></span>
+            <span class="mode-key">3</span>
+          </button>
+        </div>
+
+        <div class="suggest-grid" id="suggestGrid"></div>
+      </section>
+
+      <!-- Messages -->
+      <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Percakapan dengan Nebula AI"></div>
+      <div class="scroll-anchor" id="scrollAnchor"></div>
+    </div>
+
+    <div class="composer-wrap">
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="composer-modes" role="group" aria-label="Mode keluaran">
+          <button type="button" class="seg" data-mode="chat" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg>
+            Ngobrol
+          </button>
+          <button type="button" class="seg" data-mode="image" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.8" cy="8.8" r="1.7"/><path d="M20.5 15.5l-4.7-4.7-8.3 8.3"/></svg>
+            Gambar
+          </button>
+          <button type="button" class="seg" data-mode="video" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="13" height="14" rx="3"/><path d="M15.5 10.6l5.5-3.1v9l-5.5-3.1z"/></svg>
+            Video
+          </button>
+          <span class="composer-hint" id="composerHint">Enter kirim · Shift+Enter baris baru</span>
+        </div>
+
+        <div class="composer-input">
+          <textarea id="input" rows="1" placeholder="Tanya apa saja ke Nebula AI…" aria-label="Pesan untuk Nebula AI" maxlength="12000"></textarea>
+          <div class="composer-side">
+            <button type="button" class="icon-btn" id="micBtn" title="Input suara" aria-label="Input suara" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>
+            </button>
+            <button type="submit" class="send-btn" id="sendBtn" title="Kirim (Enter)" aria-label="Kirim pesan">
+              <svg class="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13 5.5l6.5 6.5L13 18.5"/></svg>
+              <svg class="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.4"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="composer-bar">
+          <label class="select-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-2.1a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+            <select id="modelSelect" aria-label="Model"></select>
+          </label>
+          <span class="composer-meta"><span id="charCount">0</span>/12000</span>
+        </div>
+      </form>
+      <p class="disclaimer">Nebula AI bisa salah. Periksa ulang informasi penting.</p>
+    </div>
+  </main>
+
+  <!-- ================= Studio ================= -->
+  <aside class="studio" id="studio" aria-label="Studio">
+    <div class="studio-head">
+      <div class="studio-tabs" role="tablist" aria-label="Panel studio">
+        <button class="studio-tab" role="tab" data-tab="gallery" aria-selected="true">Galeri</button>
+        <button class="studio-tab" role="tab" data-tab="prompts" aria-selected="false">Pustaka prompt</button>
+      </div>
+      <button class="icon-btn" data-act="toggle-studio" title="Sembunyikan studio" aria-label="Sembunyikan studio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg>
+      </button>
+    </div>
+
+    <div class="studio-body">
+      <section class="studio-pane" id="galleryPane" role="tabpanel">
+        <div class="gallery-toolbar">
+          <div class="filter-chips" role="group" aria-label="Filter galeri">
+            <button class="fchip" data-filter="all" aria-pressed="true">Semua</button>
+            <button class="fchip" data-filter="image" aria-pressed="false">Gambar</button>
+            <button class="fchip" data-filter="video" aria-pressed="false">Video</button>
+          </div>
+          <button class="link-btn" data-act="clear-gallery">Bersihkan</button>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+        <div class="studio-empty" id="galleryEmpty">
+          <div class="empty-orb" aria-hidden="true"></div>
+          <p>Belum ada karya.</p>
+          <small>Pilih mode <b>Gambar</b> atau <b>Video</b> lalu kirim prompt pertamamu.</small>
+        </div>
+      </section>
+
+      <section class="studio-pane" id="promptsPane" role="tabpanel" hidden>
+        <div class="prompt-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="promptSearch" type="search" placeholder="Cari prompt…" aria-label="Cari prompt" />
+        </div>
+        <div class="prompt-list" id="promptList"></div>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- ================= Modals ================= -->
+<div class="modal-root" id="modalRoot" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal" id="modalPanel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal-head">
+      <h2 id="modalTitle">Judul</h2>
+      <button class="icon-btn" data-close="1" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
