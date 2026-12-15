@@ -6,7 +6,8 @@ import {
   state, save, storageBytes, activeConv, setActive, createConversation,
   deleteConversation, togglePin, renameConversation, clearGallery, removeGallery,
 } from './store.js';
-import { SUGGESTIONS, PROMPTS } from './content.js';
+import { SUGGESTIONS, PROMPTS, SKILL_CATALOG } from './content.js';
+import { MODE_LABEL } from './skills.js';
 import { availableModels } from './providers.js';
 
 export const refs = {
@@ -36,6 +37,9 @@ export const refs = {
   galleryEmpty: $('#galleryEmpty'),
   promptList: $('#promptList'),
   promptSearch: $('#promptSearch'),
+  skillList: $('#skillList'),
+  skillCatalog: $('#skillCatalog'),
+  skillBadge: $('#skillBadge'),
   modalRoot: $('#modalRoot'),
   modalPanel: $('#modalPanel'),
   modalBody: $('#modalBody'),
@@ -348,6 +352,48 @@ export function renderPrompts(query = '') {
           '</button>').join('') +
         '</div>').join('')
     : '<p class="p-empty">Tidak ada prompt yang cocok.</p>';
+}
+
+/* ---------------- skills ---------------- */
+
+const skillCard = (skill, { installed }) => {
+  const actions = installed
+    ? `<button class="switch" type="button" data-skill-toggle="${skill.id}" aria-pressed="${skill.enabled}" ` +
+        `aria-label="Aktifkan ${esc(skill.name)}" title="${skill.enabled ? 'Nonaktifkan' : 'Aktifkan'}"></button>` +
+      `<button class="skill-del" type="button" data-skill-remove="${skill.id}" aria-label="Hapus ${esc(skill.name)}">` +
+        `${icon('trash', 13)}</button>`
+    : `<button class="btn small" type="button" data-skill-install="${skill.id}">Pasang</button>`;
+
+  return `<div class="skill-card${installed && !skill.enabled ? ' is-off' : ''}">` +
+    `<span class="skill-ico">${icon(skill.icon, 15)}</span>` +
+    `<div class="skill-tx"><b>${esc(skill.name)}<span class="skill-mode">${esc(MODE_LABEL[skill.mode] || skill.mode)}</span></b>` +
+      `<p>${esc(skill.summary || 'Tanpa ringkasan.')}</p></div>` +
+    `<div class="skill-act">${actions}</div>` +
+  '</div>';
+};
+
+export function renderSkills() {
+  const installed = state.skills;
+  refs.skillList.innerHTML = installed.length
+    ? installed.map((skill) => skillCard(skill, { installed: true })).join('')
+    : '<p class="p-empty">Belum ada skill terpasang. Pilih dari katalog di bawah atau impor JSON.</p>';
+
+  refs.skillCatalog.innerHTML = SKILL_CATALOG.map((entry) => {
+    const taken = installed.some((skill) => skill.nameKey === entry.name.toLowerCase());
+    if (taken) {
+      return `<div class="skill-card is-taken">` +
+        `<span class="skill-ico">${icon(entry.icon, 15)}</span>` +
+        `<div class="skill-tx"><b>${esc(entry.name)}<span class="skill-mode">${esc(MODE_LABEL[entry.mode])}</span></b>` +
+          `<p>${esc(entry.summary)}</p></div>` +
+        `<div class="skill-act"><span class="skill-tag">${icon('check', 12)} Terpasang</span></div>` +
+      '</div>';
+    }
+    return skillCard({ ...entry, id: entry.id }, { installed: false });
+  }).join('');
+
+  const active = installed.filter((skill) => skill.enabled).length;
+  refs.skillBadge.hidden = active === 0;
+  refs.skillBadge.textContent = String(active);
 }
 
 /* ---------------- status ---------------- */

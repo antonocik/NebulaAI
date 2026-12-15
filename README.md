@@ -29,10 +29,35 @@ Kebanyakan klon chat AI berhenti di kotak pesan dan satu tombol kirim. Nebula AI
 | **Klip video** | 3 keyframe dirangkai jadi gerak kamera lambat + cross-fade, direkam ke WebM lewat `MediaRecorder`; otomatis jatuh ke keyframe statis bila peramban tidak mendukung |
 | **Galeri** | Semua karya terkumpul, filter Gambar/Video, lightbox, unduh, bersihkan |
 | **Pustaka prompt** | Puluhan prompt siap pakai dengan kategori dan pencarian; sekali klik langsung mengisi composer dan mengganti mode |
+| **Skill** | Pasang dari katalog atau impor JSON/URL; skill aktif otomatis memperkuat system prompt (mode `ngobrol`) atau menambahkan arahan gaya ke prompt gambar/video |
 | **Riwayat** | Pencarian, pin, ganti nama, hapus, mode tersimpan per percakapan |
 | **Tampilan** | Tema Auto/Terang/Gelap, 6 aksen, opsi kurangi animasi, latar aurora + starfield |
 | **Kontrol** | Command palette, modal pintasan, input suara, ekspor/impor JSON, meter penyimpanan |
 | **Privasi** | Seluruh state di `localStorage` peramban; tidak ada server aplikasi yang menyimpan apa pun |
+
+## Skill
+
+Skill adalah paket instruksi kecil yang mengubah cara Nebula AI menjawab atau menggambar. Tab **Skill** di panel studio punya dua bagian: skill yang sudah terpasang (dengan sakelar on/off) dan katalog siap pasang.
+
+Cara memasang:
+
+1. Klik **Pasang** pada salah satu skill katalog, atau **Impor skill** untuk membuka dialog impor.
+2. Tempel JSON, atau isi URL ke berkas `.json` (server harus mengizinkan CORS).
+3. Skill langsung aktif. Matikan sakelar bila ingin menyimpannya tanpa dipakai.
+
+Format JSON — satu objek, array objek, atau `{"skills": [...]}`:
+
+```json
+{
+  "name": "Editor Bahasa",
+  "icon": "pen",
+  "mode": "chat",
+  "summary": "Rapikan ejaan tanpa mengubah makna.",
+  "instructions": "Perbaiki ejaan, tanda baca, dan kalimat. Pertahankan makna asli."
+}
+```
+
+`name` dan `instructions` wajib. `mode` boleh `chat`, `image`, `video`, atau `any` — skill `chat` masuk ke system prompt, skill `image`/`video` menambah arahan gaya ke prompt yang dikirim. Semua skill tersimpan di `localStorage` bersama state lain.
 
 ## Pintasan keyboard
 

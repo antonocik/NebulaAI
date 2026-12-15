@@ -35,6 +35,7 @@ function loadState() {
       conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
       activeId: parsed.activeId ?? null,
       gallery: Array.isArray(parsed.gallery) ? parsed.gallery : [],
+      skills: Array.isArray(parsed.skills) ? parsed.skills : [],
     };
   } catch (err) {
     console.warn('Nebula: gagal membaca penyimpanan lokal', err);
@@ -43,7 +44,7 @@ function loadState() {
 }
 
 export const state =
-  loadState() || { settings: mergeSettings(), conversations: [], activeId: null, gallery: [] };
+  loadState() || { settings: mergeSettings(), conversations: [], activeId: null, gallery: [], skills: [] };
 
 function payload() {
   return JSON.stringify({
@@ -55,6 +56,7 @@ function payload() {
     })),
     activeId: state.activeId,
     gallery: state.gallery.filter((item) => !item.transient).slice(0, 40),
+    skills: state.skills,
   });
 }
 
@@ -211,6 +213,7 @@ export function importState(json) {
   if (Array.isArray(parsed.conversations)) state.conversations = parsed.conversations;
   if (parsed.settings) state.settings = mergeSettings(parsed.settings);
   if (Array.isArray(parsed.gallery)) state.gallery = parsed.gallery;
+  if (Array.isArray(parsed.skills)) state.skills = parsed.skills;
   state.activeId = state.conversations[0]?.id ?? null;
   saveNow();
 }

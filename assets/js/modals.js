@@ -2,9 +2,10 @@
 
 import { esc, icon, downloadUrl, debounce, slugify } from './util.js';
 import { state, save, exportState, importState, storageBytes } from './store.js';
-import { openModal, closeModal, confirmDialog, toast, renderModelSelect, renderStorage } from './ui.js';
+import { openModal, closeModal, confirmDialog, toast, renderModelSelect, renderStorage, renderSkills } from './ui.js';
 import { SHORTCUTS } from './content.js';
 import { testConnection } from './providers.js';
+import { parseSkillJson, fetchSkillJson, installSkills } from './skills.js';
 
 const ACCENTS = [
   { id: 'violet', color: '#8b5cf6' },
@@ -344,6 +345,77 @@ export function openLightbox(item) {
       });
       body.querySelector('[data-lb="close"]').addEventListener('click', closeModal);
       return () => {};
+    },
+  });
+}
+
+/* ---------------- skill import ---------------- */
+
+const SKILL_SAMPLE = JSON.stringify({
+  name: 'Penulis Santai',
+  icon: 'chat',
+  mode: 'chat',
+  summary: 'Nada santai, akrab, tanpa jargon.',
+  instructions: 'Tulis dengan bahasa santai seperti mengobrol dengan teman. Kalimat pendek, tanpa jargon, boleh sedikit humor. Maksimal 3 paragraf.',
+}, null, 2);
+
+export function openSkillImport() {
+  const html =
+    '<p class="hint" style="margin-bottom:14px">Skill ber-mode <b>ngobrol</b> menambah system prompt; ' +
+      'ber-mode <b>gambar</b> atau <b>video</b> menambah arahan gaya ke prompt.</p>' +
+    '<div class="field"><label for="skillUrl">Muat dari URL (opsional)</label>' +
+      '<input id="skillUrl" type="url" placeholder="https://contoh.com/skill.json" />' +
+      '<span class="hint">Server tujuan harus mengizinkan CORS.</span></div>' +
+    '<div class="field"><label for="skillJson">JSON skill</label>' +
+      '<textarea id="skillJson" rows="9" spellcheck="false" placeholder="Tempel JSON skill di sini…"></textarea>' +
+      '<span class="hint">Satu objek, array objek, atau { "skills": [...] }. Wajib: <b>name</b> + <b>instructions</b>. ' +
+        'Opsional: summary, icon, mode (chat / image / video / any).</span></div>' +
+    '<div class="btn-row">' +
+      '<button class="btn small" type="button" data-skill-sample>Isi contoh</button>' +
+      '<span style="flex:1"></span>' +
+      '<button class="btn primary" type="button" data-skill-submit>Pasang skill</button>' +
+    '</div>';
+
+  openModal({
+    title: 'Impor skill',
+    kind: 'settings',
+    html,
+    onMount(body) {
+      const urlField = body.querySelector('#skillUrl');
+      const jsonField = body.querySelector('#skillJson');
+      const submit = body.querySelector('[data-skill-submit]');
+
+      body.querySelector('[data-skill-sample]').addEventListener('click', () => {
+        jsonField.value = SKILL_SAMPLE;
+        urlField.value = '';
+        jsonField.focus();
+      });
+
+      submit.addEventListener('click', async () => {
+        const url = urlField.value.trim();
+        if (!url && !jsonField.value.trim()) {
+          toast('Tempel JSON atau isi URL dulu', 'err', 3200);
+          return;
+        }
+        submit.disabled = true;
+        const label = submit.textContent;
+        submit.textContent = 'Memasang…';
+        try {
+          const list = url ? await fetchSkillJson(url) : parseSkillJson(jsonField.value);
+          const { added, skipped } = installSkills(list, url ? 'url' : 'impor');
+          renderSkills();
+          if (added.length) toast(`${added.length} skill terpasang`, 'ok');
+          if (skipped.length) {
+            toast(`${skipped.length} dilewati — ${skipped.map((item) => item.reason).join(', ')}`, 'info', 4600);
+          }
+          if (added.length) closeModal();
+        } catch (error) {
+          toast(error.message, 'err', 5200);
+        } finally {
+          submit.disabled = false;
+          submit.textContent = label;
+        }
+      });
     },
   });
 }

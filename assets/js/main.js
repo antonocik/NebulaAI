@@ -13,10 +13,13 @@ import { streamChat, generateImage, createClip } from './providers.js';
 import {
   refs, toast, openModal, closeModal, modalOpen, confirmDialog,
   renderSidebar, renderHeader, renderModelSelect, renderSuggestions, renderMessages,
-  messageNode, mediaCardHtml, renderGallery, setGalleryFilter, renderPrompts,
+  messageNode, mediaCardHtml, renderGallery, setGalleryFilter, renderPrompts, renderSkills,
   scrollToBottom, setStatus, renderStorage,
 } from './ui.js';
-import { openPalette, openSettings, openShortcuts, openLightbox } from './modals.js';
+import { openPalette, openSettings, openShortcuts, openLightbox, openSkillImport } from './modals.js';
+import {
+  installFromCatalog, removeSkill, setSkillEnabled, chatSkillBlock, promptSkillSuffix,
+} from './skills.js';
 import { PROMPTS, SUGGESTIONS } from './content.js';
 
 let mode = 'chat';
@@ -206,8 +209,9 @@ function newChat() {
 
 function buildApiMessages(conv) {
   const messages = [];
-  if (state.settings.systemPrompt.trim()) {
-    messages.push({ role: 'system', content: state.settings.systemPrompt.trim() });
+  const systemPrompt = state.settings.systemPrompt.trim() + chatSkillBlock();
+  if (systemPrompt.trim()) {
+    messages.push({ role: 'system', content: systemPrompt.trim() });
   }
   const history = conv.messages.filter((msg) =>
     (msg.role === 'user' || msg.role === 'assistant') && msg.content && msg.content.trim());
@@ -349,7 +353,7 @@ async function runImage(conv, prompt, { aspect = '1:1', appendGallery = true } =
   }, 700);
 
   try {
-    const result = await generateImage(prompt, { aspect });
+    const result = await generateImage(prompt + promptSkillSuffix('image'), { aspect });
     clearInterval(ticker);
     const done = { type: 'image', status: 'done', aspect, prompt, url: result.url, seed: result.seed };
     updateMessage(conv, msg.id, { media: done });
@@ -382,7 +386,7 @@ async function runVideo(conv, prompt) {
 
   try {
     const result = await createClip({
-      prompt,
+      prompt: prompt + promptSkillSuffix('video'),
       aspect,
       frames: 3,
       onProgress(label, percent) {
@@ -581,6 +585,24 @@ function exportConversation() {
   toast('Percakapan diekspor', 'ok');
 }
 
+/* ---------------- studio tabs ---------------- */
+
+const PANES = { gallery: '#galleryPane', prompts: '#promptsPane', skills: '#skillsPane' };
+
+function selectStudioTab(name) {
+  $$('.studio-tab').forEach((item) => item.setAttribute('aria-selected', String(item.dataset.tab === name)));
+  Object.entries(PANES).forEach(([pane, selector]) => {
+    $(selector).hidden = pane !== name;
+  });
+  if (name === 'skills') renderSkills();
+}
+
+function openSkillsPanel() {
+  refs.app.classList.remove('hide-studio');
+  updateScrim();
+  selectStudioTab('skills');
+}
+
 /* ---------------- palette ---------------- */
 
 function paletteCommands() {
@@ -608,6 +630,8 @@ function paletteCommands() {
     { group: 'Tampilan', label: 'Tema gelap / terang', icon: 'moon', hint: 'Ctrl+Shift+L', run: toggleTheme },
     { group: 'Tampilan', label: 'Riwayat percakapan', icon: 'chat', hint: 'Ctrl+B', run: toggleSidebar },
     { group: 'Tampilan', label: 'Studio', icon: 'image', hint: 'Ctrl+J', run: toggleStudio },
+    { group: 'Skill', label: 'Impor skill (JSON / URL)', icon: 'plus', run: openSkillImport },
+    { group: 'Skill', label: 'Buka panel skill', icon: 'sparkle', run: openSkillsPanel },
     { group: 'Tampilan', label: 'Pengaturan', icon: 'settings', run: openSettings },
     { group: 'Tampilan', label: 'Pintasan keyboard', icon: 'command', hint: 'Ctrl+/', run: openShortcuts },
     ...conversations,
@@ -676,6 +700,7 @@ function bindEvents() {
       shortcuts: openShortcuts,
       export: exportConversation,
       'clear-gallery': clearGalleryWithConfirm,
+      'install-skill': openSkillImport,
     };
     if (map[action]) {
       event.preventDefault();
@@ -809,12 +834,37 @@ function bindEvents() {
 
   /* studio tabs + filters */
   $$('.studio-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      $$('.studio-tab').forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
-      const gallery = tab.dataset.tab === 'gallery';
-      $('#galleryPane').hidden = !gallery;
-      $('#promptsPane').hidden = gallery;
-    });
+    tab.addEventListener('click', () => selectStudioTab(tab.dataset.tab));
+  });
+
+  /* skills panel */
+  $('#skillsPane').addEventListener('click', (event) => {
+    const install = event.target.closest('[data-skill-install]');
+    if (install) {
+      try {
+        const { added, skipped } = installFromCatalog(install.dataset.skillInstall);
+        renderSkills();
+        toast(added.length ? `${added[0].name} terpasang` : `Dilewati — ${skipped[0]?.reason || 'tidak bisa dipasang'}`, added.length ? 'ok' : 'info');
+      } catch (error) {
+        toast(error.message, 'err');
+      }
+      return;
+    }
+
+    const toggle = event.target.closest('[data-skill-toggle]');
+    if (toggle) {
+      const skill = setSkillEnabled(toggle.dataset.skillToggle, toggle.getAttribute('aria-pressed') !== 'true');
+      renderSkills();
+      if (skill) toast(`${skill.name} ${skill.enabled ? 'diaktifkan' : 'dinonaktifkan'}`, 'info', 2000);
+      return;
+    }
+
+    const remove = event.target.closest('[data-skill-remove]');
+    if (remove) {
+      const removed = removeSkill(remove.dataset.skillRemove);
+      renderSkills();
+      if (removed) toast(`${removed.name} dihapus`, 'info', 2200);
+    }
   });
 
   $$('.fchip').forEach((chip) => {
@@ -1008,6 +1058,7 @@ function boot() {
   renderModelSelect();
   renderSuggestions();
   renderPrompts();
+  renderSkills();
   renderGallery();
   renderSidebar();
   renderHeader();

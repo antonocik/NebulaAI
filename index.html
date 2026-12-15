@@ -240,6 +240,7 @@
       <div class="studio-tabs" role="tablist" aria-label="Panel studio">
         <button class="studio-tab" role="tab" data-tab="gallery" aria-selected="true">Galeri</button>
         <button class="studio-tab" role="tab" data-tab="prompts" aria-selected="false">Pustaka prompt</button>
+        <button class="studio-tab" role="tab" data-tab="skills" aria-selected="false">Skill<span class="tab-badge" id="skillBadge" hidden></span></button>
       </div>
       <button class="icon-btn" data-act="toggle-studio" title="Sembunyikan studio" aria-label="Sembunyikan studio">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg>
@@ -270,6 +271,16 @@
           <input id="promptSearch" type="search" placeholder="Cari prompt…" aria-label="Cari prompt" />
         </div>
         <div class="prompt-list" id="promptList"></div>
+      </section>
+
+      <section class="studio-pane" id="skillsPane" role="tabpanel" hidden>
+        <div class="gallery-toolbar">
+          <span class="pane-label">Terpasang</span>
+          <button class="link-btn" data-act="install-skill">Impor skill</button>
+        </div>
+        <div class="skill-list" id="skillList"></div>
+        <div class="prompt-cat">Katalog</div>
+        <div class="skill-list" id="skillCatalog"></div>
       </section>
     </div>
   </aside>
